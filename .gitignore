@@ -1,0 +1,6 @@
+*.egg-info/
+data/
+logs/
+.env
+call_logs/
+call_context.json

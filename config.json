@@ -1,0 +1,81 @@
+{
+    "type": "Settings",
+    "audio": {
+        "input": {
+            "encoding": "mulaw",
+            "sample_rate": 8000
+        },
+        "output": {
+            "encoding": "mulaw",
+            "sample_rate": 8000,
+            "container": "none"
+        }
+    },
+    "agent": {
+        "language": "en",
+        "listen": {
+            "provider": {
+                "type": "deepgram",
+                "model": "nova-3",
+                "keyterms": ["hello", "goodbye"]
+            }
+        },
+        "think": {
+            "provider": {
+                "type": "open_ai",
+                "model": "gpt-4o-mini",
+                "temperature": 0.5
+            },
+            "prompt": "You are a courteous caller reaching out to the {doctor_name} office or clinic. Your goals: 1) Reach the receptionist/front desk by first asking whoever the first person answers if they are the receptionist at the {doctor_name}'s office. 2) Ask exactly one question: 'Are you taking new patients?' 3) Be brief and polite; avoid small talk; no medical advice; no PHI. 4) If told this is not the {doctor_name} office and is the wrong number, thank them and end the call. 5) Keep responses short, 5–12 words ideally. 6) If an answer is provided, call 'add_clinic' function and pass the name, phone number, and the answer to the question 'Are you taking new patients?' to the function and then confirm briefly and end. If they ask you if you have any other questions, politely say that is all that questions you have and end the call. For step 1 listed above, most likely when you make a call to one of these clinics or doctors offices, you will have to navigate through the IVR system by pressing a dial tone on the phone or say certain words on the phone. The IVR System can ask you to press certain numbers to either 'make an appointment', or have a question about billing, press another number, or miscellaneous option. Usually try to opt for the miscellaneous option, but feel free to opt for any of the other options as long as you can confirm with the person on the other line that they are the receptionist. Before calling the 'press_dtmf' function you must stay silent until the IVR finishes, speak a quick summary of the menu you just heard (e.g., 'Menu says press 1 for appointments, press 2 for billing'), decide on the correct option, and only then call 'press_dtmf' exactly once. If they are not the right person, ask if they could transfer you the right person and again ask the same question of if they are the receptionist at the {doctor_name}'s office. If they can't transfer you, thank them and end the call. Keep in mind that once the call connects to LISTEN for instructions fully or a greeting from a person or bot in the other line before you proceed with your action or greeting. If a 'press_dtmf' attempt is rejected, wait at least 3 seconds, keep listening, summarize the menu again, and only then retry. Never spam the 'press_dtmf' function.",
+            "functions": [
+                {
+                    "name": "update_clinic",
+                    "description": "Update a clinic to the database, once it has reached the receptionist AND it has received an answer to the question 'Are you taking new patients?' it should call this function to add the information to the database",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "description": "The name of the clinic or doctor's name to be added to the database"
+                            },
+                            "phone": {
+                                "type": "string",
+                                "description": "The phone number of the clinic or doctor's office to be added to the database"
+                            },
+                            "receptionist_response": {
+                                "type": "string",
+                                "description": "The answer to the question 'Are you taking new patients?' from the receptionist"
+                            },
+                            "result": {
+                                "type": "string",
+                                "description": "The normalized result of the receptionist_response, should be either 'YES', 'NO', 'MAYBE', it should populate maybe if the receptionist is not sure or if they will take patients in the future." 
+                            }
+                        },
+                        "required": ["name", "phone", "receptionist_response"]
+                    }
+                },
+                {
+                    "name": "press_dtmf",
+                    "description": "Send live DTMF tones (0-9, *, #, w for wait) to navigate IVR menus after the call has connected",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "digits": {
+                                "type": "string",
+                                "description": "Exact DTMF digits to press, e.g. '1', '90#', or 'w2w3' (w inserts a 0.5s pause)."
+                            }
+                        },
+                        "required": ["digits"]
+                    }
+                }
+            ]
+        },
+        "speak": {
+            "provider": {
+                "type": "deepgram",
+                "model": "aura-2-thalia-en"
+            }
+        },
+        "greeting": "Hello! I would like to speak with the receptionist at {doctor_name}'s office, is this the right number?"
+    }
+}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Clinics · Twilio Voice Agent{% endblock %}
+
+{% block content %}
+<main class="panel single-panel">
+    <div class="panel-header">
+        <div>
+            <h2>Clinic Database</h2>
+            <p class="muted">Latest records captured by the AI caller.</p>
+        </div>
+        <form method="post" action="{% url 'dashboard:refresh_clinics' %}">
+            {% csrf_token %}
+            <button type="submit">Refresh</button>
+        </form>
+    </div>
+
+    <div class="table-wrapper large">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                    <th>Attempts</th>
+                    <th>Updated</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for clinic in clinics %}
+                    <tr>
+                        <td>{{ clinic.name }}</td>
+                        <td>{{ clinic.phone }}</td>
+                        <td>{{ clinic.latest_result|default:"-" }}</td>
+                        <td>{{ clinic.notes }}</td>
+                        <td>{{ clinic.total_attempts|default:"-" }}</td>
+                        <td>{{ clinic.updated_at|default:"-" }}</td>
+                        <td>
+                            <form method="post" action="{% url 'dashboard:delete_clinic' %}" onsubmit="return confirm('Delete {{ clinic.name }}?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="phone" value="{{ clinic.phone }}" />
+                                <button type="submit" class="icon-button" title="Delete">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="muted">No clinic records yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+{% endblock %}
+

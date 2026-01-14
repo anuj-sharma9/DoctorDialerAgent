@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Twilio Voice Agent{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'dashboard.css' %}" />
+</head>
+<body>
+    <header class="site-header">
+        <div>
+            <h1>Doctor Dialer Voice Agent</h1>
+            <p>Manage outbound campaigns and monitor clinic responses.</p>
+        </div>
+        <nav>
+            <a href="{% url 'dashboard:home' %}" class="{% if request.path == '/' %}active{% endif %}">Dashboard</a>
+            <a href="{% url 'dashboard:clinics' %}" class="{% if request.path == '/clinics/' %}active{% endif %}">Clinics</a>
+        </nav>
+    </header>
+
+    {% if messages %}
+        <section class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</body>
+</html>
+
