@@ -1,6 +1,9 @@
-## Twilio Voice Agent
 
-Simple prototype that streams Twilio call audio to Deepgram STS and drives an AI receptionist caller.
+
+## Twilio Voice Agent
+Purpose: to automate calling clinics and offices for retrieving and storing data on whether new patients are being accepted
+Tech stack: Python, Twilio for call-handling, Deepgram for voice AI API, Django for UI
+Streams Twilio call audio to Deepgram STS and drives an AI receptionist caller.
 
 ### Install dependencies
 
